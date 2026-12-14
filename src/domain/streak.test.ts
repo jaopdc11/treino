@@ -15,10 +15,10 @@ const sat = done('sat', '2026-12-12T15:00:00Z')
 const mon = done('mon', '2026-12-14T15:00:00Z')
 const tue = done('tue', '2026-12-15T15:00:00Z')
 
-test('Sat, Sun rest, Mon, Tue, Wed rest, today Thu pending is 5', () => {
+test('Sat, Sun rest, Mon, Tue, Wed rest, today Thu pending is 3 (rest days do not add)', () => {
   const { sessions, sets } = pack([sat, mon, tue])
   const r = streak(sessions, sets, '2026-12-17')
-  expect(r.count).toBe(5)
+  expect(r.count).toBe(3)
   expect(r.week.map((d) => d.state)).toEqual(['done', 'done', 'rest', 'pending', 'future', 'future', 'future'])
 })
 test('a missed Tuesday resets to 0 and a rest day alone does not restart', () => {
@@ -47,6 +47,10 @@ test('unfinished session does not count', () => {
 test('session without sets does not count', () => {
   const s = session({ id: 'e', started_at: '2026-12-14T15:00:00Z' })
   expect(streak([s], [], '2026-12-14').count).toBe(0)
+})
+test('a rest day alone does not add to the count', () => {
+  const { sessions, sets } = pack([sat])
+  expect(streak(sessions, sets, '2026-12-13').count).toBe(1)
 })
 test('count is 0 with no sessions', () => {
   expect(streak([], [], '2026-12-14').count).toBe(0)

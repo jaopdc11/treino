@@ -19,23 +19,20 @@ export function streak(
   const first = [...qualifying].sort()[0] ?? today
 
   const states = new Map<string, DayState>()
+  // Only finished workouts add to the count; rest days keep it alive but never add.
   let count = 0
-  let sinceBreak = false
   for (let d = first; d <= today; d = addDays(d, 1)) {
     if (TRAINING.has(isoWeekday(d))) {
       if (qualifying.has(d)) {
         count++
-        sinceBreak = true
         states.set(d, 'done')
       } else if (d === today) {
         states.set(d, 'pending')
       } else {
         count = 0
-        sinceBreak = false
         states.set(d, 'missed')
       }
     } else {
-      if (sinceBreak) count++
       states.set(d, 'rest')
     }
   }
