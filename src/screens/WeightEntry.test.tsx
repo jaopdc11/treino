@@ -15,7 +15,7 @@ import WeightEntry from './WeightEntry'
 
 function mk(): { store: Store; writes: Op[] } {
   const writes: Op[] = []
-  const s: State = { plan: plan(), sessions: [], sets: [], weights: [], }
+  const s: State = { plan: plan(), sessions: [], sets: [], weights: [], skips: [] }
   return {
     writes,
     store: {

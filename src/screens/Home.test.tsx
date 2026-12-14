@@ -6,7 +6,7 @@ import type { State } from '../data/store'
 import Home from './Home'
 
 function store(state: Partial<State>): Store {
-  const s: State = { plan: plan(), sessions: [], sets: [], weights: [], ...state }
+  const s: State = { plan: plan(), sessions: [], sets: [], weights: [], skips: [], ...state } as State
   return {
     state: () => s,
     subscribe: () => () => {},

@@ -1,4 +1,4 @@
-import type { Plan, Session, SetEntry, Weight } from '../domain/types'
+import type { Plan, Session, SetEntry, Skip, Weight } from '../domain/types'
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'https://treino.api.jaopd.dev'
 
@@ -15,6 +15,7 @@ export interface Snapshot {
   sessions: Session[]
   sets: SetEntry[]
   weights: Weight[]
+  skips: Skip[]
   server_time: string
 }
 
@@ -49,11 +50,14 @@ export async function login(senha: string): Promise<string> {
 export async function getPlan(token: string): Promise<Plan> {
   const p = await request<Plan>('GET', '/plan', token)
   return {
-    workouts: p.workouts,
+    workouts: p.workouts.map((w) => ({ ...w, updated_at: w.updated_at ?? '' })),
     exercises: p.exercises.map((e) => ({
       ...e,
       load_step_kg: Number(e.load_step_kg),
       bodyweight: Boolean(e.bodyweight),
+      unilateral: Boolean(e.unilateral),
+      custom: Boolean(e.custom),
+      updated_at: e.updated_at ?? '',
       muscles: e.muscles.map((m) => ({ ...m, weight: Number(m.weight) as 0.5 | 1 })),
     })),
   }
@@ -65,6 +69,7 @@ export async function getSnapshot(token: string): Promise<Snapshot> {
     ...s,
     sets: s.sets.map((x) => ({ ...x, weight_kg: Number(x.weight_kg) })),
     weights: s.weights.map((x) => ({ ...x, kg: Number(x.kg) })),
+    skips: s.skips ?? [],
   }
 }
 

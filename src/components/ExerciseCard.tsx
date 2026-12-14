@@ -1,4 +1,4 @@
-import { Check, History, Info, Repeat2 } from 'lucide-react'
+import { Check, History, Info, MoreVertical, Repeat2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Exercise, SetEntry, WorkoutExercise } from '../domain/types'
 
@@ -9,6 +9,13 @@ interface Props {
   last: SetEntry[]
   onSubstitute?: () => void
   substituted?: boolean
+  /** Opens the exercise options (swap, skip, remove). */
+  onOptions?: () => void
+  optionsOpen?: boolean
+  /** Short context tag under the title, e.g. "Extra de hoje". */
+  tag?: string
+  /** Inline panel under the header: options, confirmations. */
+  panel?: ReactNode
   /** 1-based order in the workout, shown as the card's badge. */
   order?: number
   /** Saved sets so far; when it reaches `sets` the card is marked complete. */
@@ -16,7 +23,22 @@ interface Props {
   children: ReactNode
 }
 
-export default function ExerciseCard({ exercise, we, sets, last, onSubstitute, substituted, order, done = 0, children }: Props) {
+export default function ExerciseCard({
+  exercise,
+  we,
+  sets,
+  last,
+  onSubstitute,
+  substituted,
+  onOptions,
+  optionsOpen,
+  tag,
+  panel,
+  order,
+  done = 0,
+  children,
+}: Props) {
+  const side = exercise.unilateral ? ' por lado' : ''
   const lastText = last
     .map((s) => (exercise.bodyweight ? `${s.reps} reps` : `${String(s.weight_kg).replace('.', ',')} kg × ${s.reps}`))
     .join(', ')
@@ -39,8 +61,9 @@ export default function ExerciseCard({ exercise, we, sets, last, onSubstitute, s
           <div className="flex-1 min-w-0 pt-0.5">
             <h2 className="text-[17px] font-bold leading-snug tracking-tight">{exercise.name}</h2>
             <p className="mt-0.5 text-sm text-fg-muted">
-              {sets} {sets === 1 ? 'série' : 'séries'} de {we.rep_min}–{we.rep_max} repetições
+              {sets} {sets === 1 ? 'série' : 'séries'} de {we.rep_min}–{we.rep_max} repetições{side}
             </p>
+            {tag && <span className="chip mt-1.5 bg-accent/10 text-accent">{tag}</span>}
           </div>
           {onSubstitute && (
             <button
@@ -53,6 +76,18 @@ export default function ExerciseCard({ exercise, we, sets, last, onSubstitute, s
               {substituted ? 'Original' : 'Substituir'}
             </button>
           )}
+          {onOptions && (
+            <button
+              onClick={onOptions}
+              aria-label={`Opções de ${exercise.name}`}
+              aria-expanded={Boolean(optionsOpen)}
+              className={`icon-btn shrink-0 !w-10 !h-10 rounded-full border ${
+                optionsOpen ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line/10 bg-surface-3/50'
+              }`}
+            >
+              <MoreVertical size={17} strokeWidth={2.25} />
+            </button>
+          )}
         </div>
         {we.note && (
           <div className="flex gap-2 text-sm text-fg-muted">
@@ -60,6 +95,7 @@ export default function ExerciseCard({ exercise, we, sets, last, onSubstitute, s
             <p>{we.note}</p>
           </div>
         )}
+        {panel}
         {last.length > 0 && (
           <div className="well flex items-center gap-2.5 px-3 py-2.5">
             <History size={15} strokeWidth={2.25} className="shrink-0 text-accent" />

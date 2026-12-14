@@ -11,7 +11,10 @@ export function ex(p: Partial<Exercise> = {}): Exercise {
     load_step_kg: 2.5,
     substitute_id: null,
     bodyweight: false,
+    unilateral: false,
+    custom: false,
     muscles: [],
+    updated_at: T,
     ...p,
   }
 }
@@ -46,7 +49,7 @@ export function session(p: Partial<Session> = {}): Session {
   }
 }
 export function plan(): Plan {
-  const w = (id: string, weekday: number | null) => ({ id, name: id, weekday, exercises: [] })
+  const w = (id: string, weekday: number | null) => ({ id, name: id, weekday, exercises: [], updated_at: T })
   return {
     exercises: [],
     workouts: [w('push', 1), w('pull', 2), w('legs_a', 4), w('upper', 5), w('legs_b', 6), w('home_push_ups', null)],

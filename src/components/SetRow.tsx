@@ -1,5 +1,5 @@
 import { Check, Info, Minus, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { parseKg } from '../domain/parse'
 import type { SetEntry } from '../domain/types'
 
@@ -15,21 +15,42 @@ interface Props {
   defaultKg: string
   /** Bodyweight exercise: no load field, the set is saved with 0 kg. */
   bodyweight?: boolean
+  /** One side at a time: reps are per side (one logged set is one set per side). */
+  unilateral?: boolean
   onSave: (v: SetValues) => void
   onDelete?: () => void
   /** Just saved by the user: play the confirmation animation. */
   fresh?: boolean
+  /** Reports whether the row holds typed reps that were not saved (false again on unmount). */
+  onDirtyChange?: (dirty: boolean) => void
 }
 
-const fieldCls = 'field num h-16 pt-4 text-center text-[30px] text-fg'
+/** Highest "Sobraram" value the API accepts. */
+export const RIR_MAX = 10
 
-export default function SetRow({ index, saved, defaultKg, bodyweight = false, onSave, onDelete, fresh }: Props) {
-  const [kg, setKg] = useState(saved ? String(saved.weight_kg).replace('.', ',') : defaultKg)
+const fieldCls = 'field num h-16 pt-4 text-center text-[30px] text-fg'
+const kgText = (n: number) => String(n).replace('.', ',')
+
+export default function SetRow({ index, saved, defaultKg, bodyweight = false, unilateral = false, onSave, onDelete, fresh, onDirtyChange }: Props) {
+  const [kg, setKg] = useState(saved ? kgText(saved.weight_kg) : defaultKg)
   const [reps, setReps] = useState(saved ? String(saved.reps) : '')
   const [rir, setRir] = useState(saved ? saved.rir : 2)
   const [erro, setErro] = useState<string | null>(null)
   const [editing, setEditing] = useState(!saved)
   const [help, setHelp] = useState(false)
+
+  const dirty =
+    editing &&
+    reps.trim() !== '' &&
+    (!saved || reps.trim() !== String(saved.reps) || rir !== saved.rir || (!bodyweight && kg.trim() !== kgText(saved.weight_kg)))
+  const report = useRef(onDirtyChange)
+  useEffect(() => {
+    report.current = onDirtyChange
+  })
+  useEffect(() => {
+    report.current?.(dirty)
+  }, [dirty])
+  useEffect(() => () => report.current?.(false), [])
 
   function save() {
     const w = bodyweight ? 0 : parseKg(kg)
@@ -55,13 +76,18 @@ export default function SetRow({ index, saved, defaultKg, bodyweight = false, on
           {bodyweight ? (
             <span className="block leading-none">
               <span className="num text-[26px]">{saved.reps}</span>
-              <span className="text-sm font-semibold text-fg-muted"> {saved.reps === 1 ? 'repetição' : 'repetições'}</span>
+              <span className="text-sm font-semibold text-fg-muted">
+                {' '}
+                {saved.reps === 1 ? 'repetição' : 'repetições'}
+                {unilateral && ' por lado'}
+              </span>
             </span>
           ) : (
             <span className="block leading-none">
-              <span className="num text-[26px]">{String(saved.weight_kg).replace('.', ',')}</span>
+              <span className="num text-[26px]">{kgText(saved.weight_kg)}</span>
               <span className="text-sm font-semibold text-fg-muted"> kg × </span>
               <span className="num text-[26px]">{saved.reps}</span>
+              {unilateral && <span className="text-sm font-semibold text-fg-muted"> por lado</span>}
             </span>
           )}
           <span className="block mt-1 text-xs text-fg-muted">
@@ -101,11 +127,13 @@ export default function SetRow({ index, saved, defaultKg, bodyweight = false, on
           </label>
         )}
         <label className="relative flex-1 min-w-0">
-          <span className="eyebrow absolute top-1.5 inset-x-0 text-center !text-[10px] pointer-events-none">reps</span>
+          <span className="eyebrow absolute top-1.5 inset-x-0 text-center !text-[10px] pointer-events-none">
+            {unilateral ? 'reps por lado' : 'reps'}
+          </span>
           <input
             inputMode="numeric"
             enterKeyHint="done"
-            aria-label={`Repetições da série ${index}`}
+            aria-label={unilateral ? `Repetições por lado da série ${index}` : `Repetições da série ${index}`}
             value={reps}
             placeholder="0"
             onChange={(e) => setReps(e.target.value)}
@@ -130,10 +158,10 @@ export default function SetRow({ index, saved, defaultKg, bodyweight = false, on
             <button aria-label="Diminuir" onClick={() => setRir(Math.max(0, rir - 1))} className="icon-btn" disabled={rir <= 0}>
               <Minus size={18} strokeWidth={2.5} />
             </button>
-            <span className="num w-7 text-center text-2xl text-fg" aria-live="polite">
+            <span className="num w-8 text-center text-2xl text-fg" aria-live="polite">
               {rir}
             </span>
-            <button aria-label="Aumentar" onClick={() => setRir(Math.min(5, rir + 1))} className="icon-btn" disabled={rir >= 5}>
+            <button aria-label="Aumentar" onClick={() => setRir(Math.min(RIR_MAX, rir + 1))} className="icon-btn" disabled={rir >= RIR_MAX}>
               <Plus size={18} strokeWidth={2.5} />
             </button>
           </div>

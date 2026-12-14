@@ -5,9 +5,13 @@ import type { Op, Store } from './store'
 
 export type FlushResult = 'ok' | 'offline' | 'auth'
 
-/** The API takes the id/day from the path, so the body carries only the remaining fields. */
-function wireBody(op: Op): unknown {
+/**
+ * The API takes the id/day from the path, so the body carries only the remaining fields.
+ * `custom` is decided by the server, so exercise bodies leave it out.
+ */
+export function wireBody(op: Op): unknown {
   const { id: _id, day: _day, ...rest } = op.body as unknown as Record<string, unknown>
+  if (op.entity === 'exercise') delete rest.custom
   return rest
 }
 

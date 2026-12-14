@@ -1,4 +1,4 @@
-import { BookOpen, Check, ChevronRight, Lock, LogOut } from 'lucide-react'
+import { BookOpen, Check, ChevronRight, Dumbbell, Lock, LogOut } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import BadgeGrid, { BADGE_TOTAL } from '../components/BadgeGrid'
 import LevelBadge from '../components/LevelBadge'
@@ -13,9 +13,21 @@ import { Preferences } from '@capacitor/preferences'
 
 const TITLES_ALL = ['Iniciante', 'Constante', 'Disciplinado', 'Veterano', 'Referência do salão']
 
-export default function Profile({ store, today, onLogout, onSources }: { store: Store; today: string; onLogout: () => void; onSources: () => void }) {
+export default function Profile({
+  store,
+  today,
+  onLogout,
+  onSources,
+  onExercises,
+}: {
+  store: Store
+  today: string
+  onLogout: () => void
+  onSources: () => void
+  onExercises?: () => void
+}) {
   const state = useStoreState(store)
-  const sum = summary(state.sessions, state.sets, today)
+  const sum = summary(state.sessions, state.sets, today, state.skips)
   const [theme, setTheme] = useState<ThemeId>('grafite')
   const [title, setTitle] = useState<string | null>(null)
 
@@ -126,6 +138,15 @@ export default function Profile({ store, today, onLogout, onSources }: { store: 
       </section>
 
       <div className="card overflow-hidden divide-y divide-line/[0.06]">
+        {onExercises && (
+          <button onClick={onExercises} className="flex w-full items-center gap-3 px-4 min-h-[56px] text-left active:bg-surface-3/40">
+            <span className="grid place-items-center w-9 h-9 rounded-xl bg-surface-3/70 text-accent">
+              <Dumbbell size={18} strokeWidth={2.25} />
+            </span>
+            <span className="flex-1 font-medium">Exercícios</span>
+            <ChevronRight size={18} strokeWidth={2.25} className="text-fg-faint" />
+          </button>
+        )}
         <button onClick={onSources} className="flex w-full items-center gap-3 px-4 min-h-[56px] text-left active:bg-surface-3/40">
           <span className="grid place-items-center w-9 h-9 rounded-xl bg-surface-3/70 text-accent">
             <BookOpen size={18} strokeWidth={2.25} />

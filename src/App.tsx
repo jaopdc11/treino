@@ -7,11 +7,13 @@ import { useStoreState } from './data/useStore'
 import { localDay } from './domain/dates'
 import { firstGymDay, weekIndex } from './domain/prescription'
 import type { RuleKey } from './domain/sources'
+import { qualifyingDays } from './domain/streak'
 import type { Session } from './domain/types'
 import { movingAverage7, weeklyRate } from './domain/weight'
 import { clearToken, hasToken, unlock } from './native/auth'
 import { updateWidget } from './native/widget'
 import BackButton from './components/BackButton'
+import Exercises from './screens/Exercises'
 import Home from './screens/Home'
 import Locked from './screens/Locked'
 import Login from './screens/Login'
@@ -25,7 +27,7 @@ import { loadTheme } from './theme'
 
 type Phase = 'boot' | 'login' | 'locked' | 'ready'
 type Tab = 'home' | 'workout' | 'progress' | 'profile'
-type Overlay = null | { kind: 'weight' } | { kind: 'sources'; focus: RuleKey | null }
+type Overlay = null | { kind: 'weight' } | { kind: 'sources'; focus: RuleKey | null } | { kind: 'exercises' }
 
 const TABS: [Tab, string, LucideIcon][] = [
   ['home', 'Início', House],
@@ -176,6 +178,8 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
         <Sources focus={overlay.focus} />
       </div>
     )
+  } else if (overlay?.kind === 'exercises') {
+    body = <Exercises store={store} onBack={() => setOverlay(null)} />
   } else if (tab === 'home') {
     body = <Home store={store} today={day} onStart={(id) => void begin(id)} onWeight={() => setOverlay({ kind: 'weight' })} onPick={() => { setActiveId(null); setTab('workout') }} />
   } else if (tab === 'workout') {
@@ -183,14 +187,29 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
     body = cur ? (
       <Workout store={store} sessionId={cur.id} today={day} onSource={(r) => setOverlay({ kind: 'sources', focus: r })} onFinish={() => setActiveId(cur.id)} onDone={() => { setActiveId(null); setTab('home') }} onDiscard={() => setActiveId(null)} />
     ) : state.plan ? (
-      <WorkoutPicker plan={state.plan} today={day} week={weekIndex(day, firstGymDay(state.sessions))} onStart={(id) => void begin(id)} />
+      <WorkoutPicker
+        plan={state.plan}
+        today={day}
+        week={weekIndex(day, firstGymDay(state.sessions))}
+        skips={state.skips}
+        done={qualifyingDays(state.sessions, state.sets)}
+        onStart={(id) => void begin(id)}
+      />
     ) : (
       <div className="card p-6 text-center text-fg-muted">Aguardando o plano de treino. Conecte-se à internet uma vez.</div>
     )
   } else if (tab === 'progress') {
     body = <Progress store={store} today={day} />
   } else {
-    body = <Profile store={store} today={day} onLogout={onLogout} onSources={() => setOverlay({ kind: 'sources', focus: null })} />
+    body = (
+      <Profile
+        store={store}
+        today={day}
+        onLogout={onLogout}
+        onSources={() => setOverlay({ kind: 'sources', focus: null })}
+        onExercises={() => setOverlay({ kind: 'exercises' })}
+      />
+    )
   }
 
   return (

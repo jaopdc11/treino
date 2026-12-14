@@ -36,6 +36,14 @@ test('ignores deleted sets and sessions', () => {
   ]
   expect(weeklyVolume(p, [inWeek, del], sets, mon)).toEqual({})
 })
+test('counts custom exercises (e.g. done as an extra) through their muscles', () => {
+  const withCustom: Plan = {
+    ...p,
+    exercises: [...p.exercises, ex({ id: 'c_obliquos01', custom: true, muscles: [{ muscle: 'obliques', weight: 1 }, { muscle: 'abs', weight: 0.5 }] })],
+  }
+  const sets = [1, 2, 3].map((position) => set({ session_id: 'in', exercise_id: 'c_obliquos01', position }))
+  expect(weeklyVolume(withCustom, [inWeek], sets, mon)).toEqual({ obliques: 3, abs: 1.5 })
+})
 test('counts home sessions', () => {
   const home = session({ id: 'h', kind: 'home', started_at: '2026-12-16T12:00:00Z' })
   expect(weeklyVolume(p, [home], [set({ session_id: 'h', exercise_id: 'push_up' })], mon)).toEqual({ chest: 1 })

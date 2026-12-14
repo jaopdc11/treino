@@ -1,5 +1,6 @@
 import { daysBetween, isoWeekday, localDay } from './dates'
-import type { Plan, Session, Workout, WorkoutExercise } from './types'
+import { compensatedDay } from './streak'
+import type { Plan, Session, Skip, Workout, WorkoutExercise } from './types'
 
 export function firstGymDay(sessions: Session[]): string | null {
   let first: string | null = null
@@ -20,7 +21,12 @@ export function setsFor(we: WorkoutExercise, week: number): number {
   return week <= 4 ? Math.min(2, we.full_sets) : we.full_sets
 }
 
-export function suggestedWorkout(plan: Plan, today: string): Workout | null {
-  const wd = isoWeekday(today)
+/**
+ * Workout of today's weekday; on a compensation day (a rest day making up for a skipped day of the
+ * same week), the workout of the skipped day.
+ */
+export function suggestedWorkout(plan: Plan, today: string, skips: Skip[] = [], done: ReadonlySet<string> = new Set()): Workout | null {
+  const made = compensatedDay(today, skips, done)
+  const wd = isoWeekday(made ?? today)
   return plan.workouts.find((w) => w.weekday === wd) ?? null
 }

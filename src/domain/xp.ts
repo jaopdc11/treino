@@ -1,3 +1,4 @@
+import { SKIP_PENALTY_XP } from './streak'
 import type { Session, SetEntry } from './types'
 
 export type ThemeId = 'grafite' | 'oceano' | 'floresta' | 'brasa' | 'ametista'
@@ -7,10 +8,13 @@ export function totalXp(input: {
   sessions: Session[]
   records: number
   fullWeeks: number
+  /** Skipped days beyond the free ones of their week; each costs SKIP_PENALTY_XP. */
+  penalizedSkips?: number
 }): number {
   const sets = input.sets.filter((s) => !s.deleted).length
   const sessions = input.sessions.filter((s) => !s.deleted && s.kind === 'gym' && s.finished_at).length
-  return sets * 10 + sessions * 50 + input.records * 100 + input.fullWeeks * 200
+  const gross = sets * 10 + sessions * 50 + input.records * 100 + input.fullWeeks * 200
+  return Math.max(0, gross - (input.penalizedSkips ?? 0) * SKIP_PENALTY_XP)
 }
 
 export function level(xp: number): number {

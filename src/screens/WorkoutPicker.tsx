@@ -1,6 +1,6 @@
 import { ChevronRight, Play, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import type { Plan, Session, Workout } from '../domain/types'
+import type { Plan, Session, Skip, Workout } from '../domain/types'
 import { setsFor, suggestedWorkout } from '../domain/prescription'
 import { newId, nowIso } from '../data/ids'
 import type { Store } from '../data/store'
@@ -25,15 +25,20 @@ export default function WorkoutPicker({
   plan,
   today,
   week,
+  skips = [],
+  done,
   onStart,
 }: {
   plan: Plan
   today: string
   week: number
+  skips?: Skip[]
+  /** Days already trained (they cancel a skip and its compensation). */
+  done?: ReadonlySet<string>
   onStart: (workoutId: string) => void
 }) {
   const [viewing, setViewing] = useState<string | null>(null)
-  const suggested = suggestedWorkout(plan, today)
+  const suggested = suggestedWorkout(plan, today, skips, done)
   const ordered = useMemo(
     () => (suggested ? [suggested, ...plan.workouts.filter((w) => w.id !== suggested.id)] : plan.workouts),
     [plan, suggested],

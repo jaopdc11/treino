@@ -1,7 +1,7 @@
 import { addDays, isoWeekday, localDay, mondayOf } from './dates'
 import { isRecord } from './records'
-import { streak } from './streak'
-import type { Session, SetEntry } from './types'
+import { penalizedSkips, qualifyingDays, streak } from './streak'
+import type { Session, SetEntry, Skip } from './types'
 import { badges, level, totalXp, unlocks } from './xp'
 
 const TRAINING = [1, 2, 4, 5, 6]
@@ -36,11 +36,12 @@ export function countFullWeeks(sessions: Session[], sets: SetEntry[]): number {
   return n
 }
 
-export function summary(sessions: Session[], sets: SetEntry[], today: string) {
-  const st = streak(sessions, sets, today)
+export function summary(sessions: Session[], sets: SetEntry[], today: string, skips: Skip[] = []) {
+  const st = streak(sessions, sets, today, skips)
   const records = countRecords(sets)
   const fullWeeks = countFullWeeks(sessions, sets)
-  const xp = totalXp({ sets, sessions, records, fullWeeks })
+  const penalized = penalizedSkips(skips, qualifyingDays(sessions, sets))
+  const xp = totalXp({ sets, sessions, records, fullWeeks, penalizedSkips: penalized })
   const lvl = level(xp)
   const levelFloor = (lvl - 1) ** 2 * 100
   const levelCeil = lvl ** 2 * 100
@@ -48,6 +49,7 @@ export function summary(sessions: Session[], sets: SetEntry[], today: string) {
     streak: st,
     records,
     fullWeeks,
+    penalizedSkips: penalized,
     xp,
     level: lvl,
     progress: (xp - levelFloor) / (levelCeil - levelFloor),

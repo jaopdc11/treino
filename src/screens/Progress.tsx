@@ -9,22 +9,8 @@ import { summary } from '../domain/summary'
 import { performanceDrop } from '../domain/trend'
 import type { SetEntry } from '../domain/types'
 import { weeklyVolume } from '../domain/volume'
+import { MUSCLE_PT } from '../domain/muscles'
 
-export const MUSCLE_PT: Record<string, string> = {
-  chest: 'Peitoral',
-  front_delts: 'Deltoide anterior',
-  side_delts: 'Deltoide lateral',
-  rear_delts: 'Deltoide posterior',
-  triceps: 'Tríceps',
-  biceps: 'Bíceps',
-  lats: 'Dorsais',
-  mid_back: 'Meio das costas',
-  quads: 'Quadríceps',
-  hamstrings: 'Posteriores da coxa',
-  glutes: 'Glúteos',
-  calves: 'Panturrilhas',
-  rotator_cuff: 'Manguito rotador',
-}
 
 /**
  * Horizontal bars: one hue (magnitude), 8 px thick, square at the baseline, 4 px rounded data end,
@@ -185,7 +171,7 @@ export default function Progress({ store, today }: { store: Store; today: string
   const bars = Object.entries(vol)
     .map(([m, v]) => ({ label: MUSCLE_PT[m] ?? m, value: v }))
     .sort((a, b) => b.value - a.value)
-  const sum = summary(state.sessions, state.sets, today)
+  const sum = summary(state.sessions, state.sets, today, state.skips)
 
   // Estimated 1RM needs a load, so bodyweight exercises stay out of the strength chart.
   const trends = plan.exercises
