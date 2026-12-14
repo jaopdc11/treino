@@ -1,6 +1,13 @@
 {
   "appId": "dev.jaopd.treino",
   "appName": "Treino",
-  "webDir": "dist",
-  "server": { "androidScheme": "https" }
+  "webDir": "shell",
+  "server": {
+    "url": "https://treino.jaopd.dev",
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
 }

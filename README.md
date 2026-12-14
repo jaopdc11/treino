@@ -5,10 +5,16 @@ Single-user Android gym app: workout log, morning weight, streak and XP. React +
 ## Scripts
 
 - `npm test` runs Vitest.
-- `npm run build` type-checks and builds to `dist/`.
-- `npx cap sync` copies the build into the Android project.
+- `npm run build` type-checks and builds to `dist/` (deployed to GitHub Pages on push to `main`).
+- `npx cap sync android` updates the Android project; needed only when native code, plugins or `capacitor.config.json` change.
 
-`VITE_API_URL` sets the API base URL (default `https://treino.api.jaopd.dev`). The WebView origin is `https://localhost`, which the API must allow in `ORIGEM`.
+## Android shell
+
+The app does not bundle the site: `server.url` in `capacitor.config.json` makes the WebView load the live site at `https://treino.jaopd.dev`, so a site deploy reaches the phone without a new APK. Capacitor still injects its bridge into that origin, so the native plugins (fingerprint, rest notification, haptics, weight widget) keep working. `shell/index.html` exists only because Capacitor requires a `webDir`.
+
+`public/sw.js` caches the site on each online visit, so the app opens without signal after the first launch. The outbox keeps sets until the network returns.
+
+`VITE_API_URL` sets the API base URL (default `https://treino.api.jaopd.dev`). The page origin is `https://treino.jaopd.dev`, which the API must allow in `ORIGEM`.
 
 ## Release signing warning
 
