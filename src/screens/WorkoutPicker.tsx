@@ -1,10 +1,11 @@
-import { ChevronRight, Play, Sparkles } from 'lucide-react'
+import { ChevronRight, Pencil, Play, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { Plan, Session, Skip, Workout } from '../domain/types'
 import { setsFor, suggestedWorkout } from '../domain/prescription'
 import { newId, nowIso } from '../data/ids'
 import type { Store } from '../data/store'
 import BackButton from '../components/BackButton'
+import WorkoutEditor from '../components/WorkoutEditor'
 
 export function startSession(store: Store, workoutId: string): Promise<string> {
   const id = newId()
@@ -22,6 +23,7 @@ export function startSession(store: Store, workoutId: string): Promise<string> {
 }
 
 export default function WorkoutPicker({
+  store,
   plan,
   today,
   week,
@@ -29,6 +31,8 @@ export default function WorkoutPicker({
   done,
   onStart,
 }: {
+  /** Enables editing a workout from its preview. */
+  store?: Store
   plan: Plan
   today: string
   week: number
@@ -38,6 +42,7 @@ export default function WorkoutPicker({
   onStart: (workoutId: string) => void
 }) {
   const [viewing, setViewing] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
   const suggested = suggestedWorkout(plan, today, skips, done)
   const ordered = useMemo(
     () => (suggested ? [suggested, ...plan.workouts.filter((w) => w.id !== suggested.id)] : plan.workouts),
@@ -45,8 +50,20 @@ export default function WorkoutPicker({
   )
 
   const open = viewing ? plan.workouts.find((w) => w.id === viewing) : undefined
+  if (open && editing && store) {
+    return <WorkoutEditor store={store} workout={open} onDone={() => setEditing(false)} />
+  }
   if (open) {
-    return <WorkoutPreview plan={plan} workout={open} week={week} onBack={() => setViewing(null)} onStart={() => onStart(open.id)} />
+    return (
+      <WorkoutPreview
+        plan={plan}
+        workout={open}
+        week={week}
+        onBack={() => setViewing(null)}
+        onStart={() => onStart(open.id)}
+        onEdit={store ? () => setEditing(true) : undefined}
+      />
+    )
   }
 
   return (
@@ -97,12 +114,14 @@ function WorkoutPreview({
   week,
   onBack,
   onStart,
+  onEdit,
 }: {
   plan: Plan
   workout: Workout
   week: number
   onBack: () => void
   onStart: () => void
+  onEdit?: () => void
 }) {
   const rows = useMemo(() => {
     const byId = new Map(plan.exercises.map((e) => [e.id, e]))
@@ -115,12 +134,20 @@ function WorkoutPreview({
   return (
     <div className="space-y-3">
       <BackButton onClick={onBack} />
-      <header className="pb-1">
-        <div className="eyebrow">Treino</div>
-        <h1 className="mt-0.5 text-[26px] font-bold tracking-tight">{workout.name}</h1>
-        <p className="mt-1 text-sm text-fg-muted">
-          {rows.length} exercícios · {totalSets} séries
-        </p>
+      <header className="flex items-end justify-between gap-3 pb-1">
+        <div className="min-w-0">
+          <div className="eyebrow">Treino</div>
+          <h1 className="mt-0.5 text-[26px] font-bold tracking-tight">{workout.name}</h1>
+          <p className="mt-1 text-sm text-fg-muted">
+            {rows.length} exercícios · {totalSets} séries
+          </p>
+        </div>
+        {onEdit && (
+          <button onClick={onEdit} className="btn btn-secondary shrink-0 min-h-[44px] px-4 text-sm">
+            <Pencil size={15} strokeWidth={2.25} />
+            Editar
+          </button>
+        )}
       </header>
 
       <ol className="card divide-y divide-line/[0.06]" aria-label="Exercícios do treino">

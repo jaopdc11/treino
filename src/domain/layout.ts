@@ -121,6 +121,25 @@ export function removeAt(list: WorkoutExercise[], position: number): WorkoutExer
     .map((we, i) => ({ ...we, position: i + 1 }))
 }
 
+/** Renumbers positions 1..n following the list order (not the old positions). */
+export function renumber(list: WorkoutExercise[]): WorkoutExercise[] {
+  return list.map((we, i) => ({ ...we, position: i + 1 }))
+}
+
+/** The workout's list in position order, numbered 1..n. */
+export function inPlanOrder(list: WorkoutExercise[]): WorkoutExercise[] {
+  return renumber(sorted(list))
+}
+
+/** Moves the exercise at `index` (in list order) up (-1) or down (+1); out of range does nothing. */
+export function moveBy(list: WorkoutExercise[], index: number, delta: -1 | 1): WorkoutExercise[] {
+  const to = index + delta
+  if (index < 0 || to < 0 || index >= list.length || to >= list.length) return list
+  const next = list.slice()
+  ;[next[index], next[to]] = [next[to], next[index]]
+  return next
+}
+
 /** Appends an exercise at the end of the workout. */
 export function append(list: WorkoutExercise[], extra: ExtraExercise): WorkoutExercise[] {
   const next = list.reduce((m, we) => Math.max(m, we.position), 0) + 1

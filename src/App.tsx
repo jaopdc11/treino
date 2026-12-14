@@ -14,6 +14,7 @@ import { clearToken, hasToken, unlock } from './native/auth'
 import { updateWidget } from './native/widget'
 import BackButton from './components/BackButton'
 import Exercises from './screens/Exercises'
+import History from './screens/History'
 import Home from './screens/Home'
 import Locked from './screens/Locked'
 import Login from './screens/Login'
@@ -27,7 +28,7 @@ import { loadTheme } from './theme'
 
 type Phase = 'boot' | 'login' | 'locked' | 'ready'
 type Tab = 'home' | 'workout' | 'progress' | 'profile'
-type Overlay = null | { kind: 'weight' } | { kind: 'sources'; focus: RuleKey | null } | { kind: 'exercises' }
+type Overlay = null | { kind: 'weight' } | { kind: 'sources'; focus: RuleKey | null } | { kind: 'exercises' } | { kind: 'history' }
 
 const TABS: [Tab, string, LucideIcon][] = [
   ['home', 'Início', House],
@@ -180,6 +181,8 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
     )
   } else if (overlay?.kind === 'exercises') {
     body = <Exercises store={store} onBack={() => setOverlay(null)} />
+  } else if (overlay?.kind === 'history') {
+    body = <History store={store} onBack={() => setOverlay(null)} />
   } else if (tab === 'home') {
     body = <Home store={store} today={day} onStart={(id) => void begin(id)} onWeight={() => setOverlay({ kind: 'weight' })} onPick={() => { setActiveId(null); setTab('workout') }} />
   } else if (tab === 'workout') {
@@ -188,6 +191,7 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
       <Workout store={store} sessionId={cur.id} today={day} onSource={(r) => setOverlay({ kind: 'sources', focus: r })} onFinish={() => setActiveId(cur.id)} onDone={() => { setActiveId(null); setTab('home') }} onDiscard={() => setActiveId(null)} />
     ) : state.plan ? (
       <WorkoutPicker
+        store={store}
         plan={state.plan}
         today={day}
         week={weekIndex(day, firstGymDay(state.sessions))}
@@ -199,7 +203,7 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
       <div className="card p-6 text-center text-fg-muted">Aguardando o plano de treino. Conecte-se à internet uma vez.</div>
     )
   } else if (tab === 'progress') {
-    body = <Progress store={store} today={day} />
+    body = <Progress store={store} today={day} onHistory={() => setOverlay({ kind: 'history' })} />
   } else {
     body = (
       <Profile
