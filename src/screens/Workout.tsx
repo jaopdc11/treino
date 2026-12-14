@@ -1,6 +1,7 @@
-import { Clock, Dumbbell, Flag, Layers, Plus } from 'lucide-react'
+import { Clock, Dumbbell, Flag, Layers, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import Achievement from '../components/Achievement'
+import BackButton from '../components/BackButton'
 import ExerciseCard from '../components/ExerciseCard'
 import Flame from '../components/Flame'
 import RestBar from '../components/RestBar'
@@ -31,10 +32,13 @@ interface Props {
   /** Called before the session is marked finished, so the parent keeps this screen up for the finish view. */
   onFinish?: () => void
   onDone: () => void
+  /** Called after an unfinished session was discarded, so the parent can go back to the picker. */
+  onDiscard: () => void
 }
 
-export default function Workout({ store, sessionId, today, onSource, onFinish, onDone }: Props) {
+export default function Workout({ store, sessionId, today, onSource, onFinish, onDone, onDiscard }: Props) {
   const state = useStoreState(store)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
   const [subs, setSubs] = useState<Record<number, boolean>>({})
   const [extra, setExtra] = useState<Record<number, number>>({})
   const [hl, setHl] = useState<Record<string, Highlight>>({})
@@ -85,6 +89,19 @@ export default function Workout({ store, sessionId, today, onSource, onFinish, o
 
   async function remove(s: SetEntry) {
     await writeSet({ ...s, deleted: true, updated_at: nowIso() })
+  }
+
+  /** Undoes a started session: soft-deletes it and its sets, so it never counts for streak, XP or week. */
+  async function discard() {
+    await cancelRest()
+    const now = nowIso()
+    for (const s of mine.filter((x) => !x.deleted)) await writeSet({ ...s, deleted: true, updated_at: now })
+    await store.write({
+      path: `/sessions/${session!.id}`,
+      body: { ...session!, deleted: true, updated_at: now },
+      entity: 'session',
+    })
+    onDiscard()
   }
 
   async function finish() {
@@ -144,6 +161,26 @@ export default function Workout({ store, sessionId, today, onSource, onFinish, o
 
   return (
     <div className="space-y-4">
+      <div>
+        <BackButton onClick={() => (doneSets === 0 ? void discard() : setConfirmDiscard(true))} />
+        {confirmDiscard && (
+          <div role="alertdialog" aria-labelledby="discard-title" className="card mb-2 border border-bad/25 p-4 animate-enter">
+            <div id="discard-title" className="font-semibold">Descartar este treino?</div>
+            <p className="mt-1 text-sm text-fg-muted">
+              {doneSets === 1 ? 'A série registrada será apagada' : `As ${doneSets} séries registradas serão apagadas`} e o treino não contará para a sequência.
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button onClick={() => setConfirmDiscard(false)} className="btn btn-secondary text-sm">
+                Continuar treino
+              </button>
+              <button onClick={() => void discard()} className="btn border border-bad/30 bg-bad/10 text-sm font-semibold text-bad">
+                <Trash2 size={16} strokeWidth={2.25} />
+                Descartar
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
       <header className="pt-1">
         <div className="eyebrow">Semana {week} · iniciado em {started.split('-').reverse().join('/')}</div>
         <div className="mt-0.5 flex items-end justify-between gap-3">
@@ -196,6 +233,7 @@ export default function Workout({ store, sessionId, today, onSource, onFinish, o
                     saved={saved}
                     fresh={saved !== undefined && saved.id === fresh}
                     defaultKg={lastKg !== undefined ? String(lastKg).replace('.', ',') : ''}
+                    bodyweight={ex.bodyweight}
                     onSave={(v) => void save(ex.id, pos, saved, v, ex.rest_seconds, we, n)}
                     onDelete={saved ? () => void remove(saved) : undefined}
                   />

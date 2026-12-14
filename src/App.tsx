@@ -5,6 +5,7 @@ import { createStore, type Store } from './data/store'
 import { flush, pull, startSyncTriggers } from './data/sync'
 import { useStoreState } from './data/useStore'
 import { localDay } from './domain/dates'
+import { firstGymDay, weekIndex } from './domain/prescription'
 import type { RuleKey } from './domain/sources'
 import type { Session } from './domain/types'
 import { movingAverage7, weeklyRate } from './domain/weight'
@@ -180,9 +181,9 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
   } else if (tab === 'workout') {
     const cur = currentSession(state.sessions, activeId, day)
     body = cur ? (
-      <Workout store={store} sessionId={cur.id} today={day} onSource={(r) => setOverlay({ kind: 'sources', focus: r })} onFinish={() => setActiveId(cur.id)} onDone={() => { setActiveId(null); setTab('home') }} />
+      <Workout store={store} sessionId={cur.id} today={day} onSource={(r) => setOverlay({ kind: 'sources', focus: r })} onFinish={() => setActiveId(cur.id)} onDone={() => { setActiveId(null); setTab('home') }} onDiscard={() => setActiveId(null)} />
     ) : state.plan ? (
-      <WorkoutPicker plan={state.plan} today={day} onStart={(id) => void begin(id)} />
+      <WorkoutPicker plan={state.plan} today={day} week={weekIndex(day, firstGymDay(state.sessions))} onStart={(id) => void begin(id)} />
     ) : (
       <div className="card p-6 text-center text-fg-muted">Aguardando o plano de treino. Conecte-se à internet uma vez.</div>
     )

@@ -41,7 +41,7 @@ function makeStore(init: Partial<State>): { store: Store; writes: Op[] } {
   return { store, writes }
 }
 
-function setup(sets = [] as State['sets']) {
+function setup(sets = [] as State['sets'], onDiscard = () => {}) {
   const p: Plan = {
     ...basePlan(),
     exercises: [ex({ id: 'ex1', name: 'Supino', kind: 'compound', rest_seconds: 150 })],
@@ -52,7 +52,7 @@ function setup(sets = [] as State['sets']) {
     session({ id: 'cur', workout_id: 'push', finished_at: null, started_at: '2026-12-02T12:00:00Z' }),
   ]
   const r = makeStore({ plan: p, sessions, sets })
-  render(<Workout store={r.store} sessionId="cur" today="2026-12-02" onSource={() => {}} onDone={() => {}} />)
+  render(<Workout store={r.store} sessionId="cur" today="2026-12-02" onSource={() => {}} onDone={() => {}} onDiscard={onDiscard} />)
   return r
 }
 
@@ -90,6 +90,57 @@ test('invalid kg blocks save with message', () => {
   expect(writes).toHaveLength(0)
 })
 
+test('bodyweight exercise has no load field and saves 0 kg', async () => {
+  const { store, writes } = makeStore({
+    plan: {
+      ...basePlan(),
+      exercises: [ex({ id: 'push_up', name: 'Flexão', kind: 'compound', bodyweight: true })],
+      workouts: [{ id: 'home', name: 'Flexões em casa', weekday: null, exercises: [we({ exercise_id: 'push_up', full_sets: 2 })] }],
+    },
+    sessions: [session({ id: 'cur', workout_id: 'home', finished_at: null, started_at: '2026-12-02T12:00:00Z' })],
+  })
+  render(<Workout store={store} sessionId="cur" today="2026-12-02" onSource={() => {}} onDone={() => {}} onDiscard={() => {}} />)
+  expect(screen.queryByLabelText('Carga da série 1')).not.toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText('Repetições da série 1'), { target: { value: '15' } })
+  fireEvent.click(screen.getAllByText('Salvar série')[0])
+  await waitFor(() => expect(writes.some((w) => w.entity === 'set')).toBe(true))
+  expect(writes[0].body).toMatchObject({ exercise_id: 'push_up', weight_kg: 0, reps: 15 })
+  expect(await screen.findByText('repetições')).toBeInTheDocument()
+})
+
+test('Sobraram explains itself on tap', () => {
+  setup()
+  expect(screen.queryByText(/ainda conseguiria fazer/)).not.toBeInTheDocument()
+  fireEvent.click(screen.getAllByLabelText('O que é Sobraram')[0])
+  expect(screen.getByText(/ainda conseguiria fazer/)).toBeInTheDocument()
+})
+
+test('Voltar with no sets discards the session right away', async () => {
+  const onDiscard = vi.fn()
+  const { writes } = setup([], onDiscard)
+  fireEvent.click(screen.getByText('Voltar'))
+  await waitFor(() => expect(onDiscard).toHaveBeenCalled())
+  expect(writes).toHaveLength(1)
+  expect(writes[0].body).toMatchObject({ id: 'cur', deleted: true, finished_at: null })
+})
+
+test('Voltar with sets asks first, then deletes the sets and the session', async () => {
+  const onDiscard = vi.fn()
+  const { writes } = setup([set({ id: 's1', session_id: 'cur', position: 1 })], onDiscard)
+  fireEvent.click(screen.getByText('Voltar'))
+  expect(screen.getByText('Descartar este treino?')).toBeInTheDocument()
+  expect(writes).toHaveLength(0)
+  fireEvent.click(screen.getByText('Continuar treino'))
+  expect(screen.queryByText('Descartar este treino?')).not.toBeInTheDocument()
+  fireEvent.click(screen.getByText('Voltar'))
+  fireEvent.click(screen.getByText('Descartar'))
+  await waitFor(() => expect(onDiscard).toHaveBeenCalled())
+  expect(writes.map((w) => [w.entity, (w.body as { deleted: boolean }).deleted])).toEqual([
+    ['set', true],
+    ['session', true],
+  ])
+})
+
 test('finish sets finished_at', async () => {
   const { writes } = setup()
   fireEvent.click(screen.getByText('Finalizar treino'))
@@ -115,7 +166,7 @@ test('finish keeps the finish view up through the parent', async () => {
     sessions: [session({ id: 'cur', workout_id: 'push', finished_at: null, started_at: '2026-12-02T12:00:00Z' })],
   })
   const onFinish = vi.fn()
-  render(<Workout store={store} sessionId="cur" today="2026-12-02" onSource={() => {}} onFinish={onFinish} onDone={() => {}} />)
+  render(<Workout store={store} sessionId="cur" today="2026-12-02" onSource={() => {}} onFinish={onFinish} onDone={() => {}} onDiscard={() => {}} />)
   fireEvent.click(screen.getByText('Finalizar treino'))
   expect(onFinish).toHaveBeenCalled()
   expect(await screen.findByText('Treino concluído')).toBeInTheDocument()

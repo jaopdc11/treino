@@ -1,8 +1,10 @@
 import { ChevronRight, Play, Sparkles } from 'lucide-react'
-import type { Plan, Session } from '../domain/types'
-import { suggestedWorkout } from '../domain/prescription'
+import { useMemo, useState } from 'react'
+import type { Plan, Session, Workout } from '../domain/types'
+import { setsFor, suggestedWorkout } from '../domain/prescription'
 import { newId, nowIso } from '../data/ids'
 import type { Store } from '../data/store'
+import BackButton from '../components/BackButton'
 
 export function startSession(store: Store, workoutId: string): Promise<string> {
   const id = newId()
@@ -22,16 +24,26 @@ export function startSession(store: Store, workoutId: string): Promise<string> {
 export default function WorkoutPicker({
   plan,
   today,
+  week,
   onStart,
 }: {
   plan: Plan
   today: string
+  week: number
   onStart: (workoutId: string) => void
 }) {
+  const [viewing, setViewing] = useState<string | null>(null)
   const suggested = suggestedWorkout(plan, today)
-  const ordered = suggested
-    ? [suggested, ...plan.workouts.filter((w) => w.id !== suggested.id)]
-    : plan.workouts
+  const ordered = useMemo(
+    () => (suggested ? [suggested, ...plan.workouts.filter((w) => w.id !== suggested.id)] : plan.workouts),
+    [plan, suggested],
+  )
+
+  const open = viewing ? plan.workouts.find((w) => w.id === viewing) : undefined
+  if (open) {
+    return <WorkoutPreview plan={plan} workout={open} week={week} onBack={() => setViewing(null)} onStart={() => onStart(open.id)} />
+  }
+
   return (
     <div className="space-y-3 stagger">
       <header className="pt-1 pb-1">
@@ -43,7 +55,8 @@ export default function WorkoutPicker({
         return (
           <button
             key={w.id}
-            onClick={() => onStart(w.id)}
+            onClick={() => setViewing(w.id)}
+            aria-label={`Ver treino: ${w.name}`}
             className={`${isSug ? 'card-hero' : 'card'} w-full flex items-center gap-4 p-4 text-left transition-transform active:scale-[0.99]`}
           >
             <span
@@ -53,7 +66,7 @@ export default function WorkoutPicker({
               style={isSug ? { background: 'radial-gradient(circle at 35% 30%, rgb(var(--accent-hi)), rgb(var(--accent)) 70%)', boxShadow: '0 0 18px rgb(var(--accent) / 0.45)' } : undefined}
               aria-hidden
             >
-              {isSug ? <Play size={20} strokeWidth={2.5} fill="currentColor" className="ml-0.5" /> : String(i + 1).padStart(2, '0')}
+              {isSug ? <Sparkles size={20} strokeWidth={2.25} /> : String(i + 1).padStart(2, '0')}
             </span>
             <span className="flex-1 min-w-0">
               {isSug && (
@@ -69,6 +82,63 @@ export default function WorkoutPicker({
           </button>
         )
       })}
+    </div>
+  )
+}
+
+function WorkoutPreview({
+  plan,
+  workout,
+  week,
+  onBack,
+  onStart,
+}: {
+  plan: Plan
+  workout: Workout
+  week: number
+  onBack: () => void
+  onStart: () => void
+}) {
+  const rows = useMemo(() => {
+    const byId = new Map(plan.exercises.map((e) => [e.id, e]))
+    return [...workout.exercises]
+      .sort((a, b) => a.position - b.position)
+      .map((we) => ({ we, ex: byId.get(we.exercise_id), sets: setsFor(we, week) }))
+  }, [plan, workout, week])
+  const totalSets = rows.reduce((a, r) => a + r.sets, 0)
+
+  return (
+    <div className="space-y-3">
+      <BackButton onClick={onBack} />
+      <header className="pb-1">
+        <div className="eyebrow">Treino</div>
+        <h1 className="mt-0.5 text-[26px] font-bold tracking-tight">{workout.name}</h1>
+        <p className="mt-1 text-sm text-fg-muted">
+          {rows.length} exercícios · {totalSets} séries
+        </p>
+      </header>
+
+      <ol className="card divide-y divide-line/[0.06]" aria-label="Exercícios do treino">
+        {rows.map(({ we, ex, sets }, i) => (
+          <li key={we.position} className="flex items-start gap-3 p-4">
+            <span className="num w-6 shrink-0 pt-0.5 text-sm text-fg-faint" aria-hidden>
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block font-semibold leading-snug">{ex?.name ?? we.exercise_id}</span>
+              {we.note && <span className="mt-0.5 block text-sm text-fg-muted">{we.note}</span>}
+            </span>
+            <span className="shrink-0 pt-0.5 text-sm font-semibold text-fg-muted">
+              {sets} × {we.rep_min === we.rep_max ? we.rep_min : `${we.rep_min}–${we.rep_max}`}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <button onClick={onStart} className="btn btn-primary w-full justify-center rounded-[22px] px-5 py-4 text-lg font-bold">
+        <Play size={20} strokeWidth={2.5} fill="currentColor" />
+        Começar treino
+      </button>
     </div>
   )
 }
