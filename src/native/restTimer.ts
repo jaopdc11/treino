@@ -1,6 +1,13 @@
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Haptics } from '@capacitor/haptics'
 import { LocalNotifications } from '@capacitor/local-notifications'
+
+/** Native end-of-rest alarm: beeps on the alarm stream (rings in silent mode) and ducks other apps' music. */
+interface RestAlarmPlugin {
+  schedule(opts: { at: number }): Promise<void>
+  cancel(): Promise<void>
+}
+const RestAlarm = registerPlugin<RestAlarmPlugin>('RestAlarm')
 
 const NOTIFICATION_ID = 1
 const CHANNEL = 'rest'
@@ -27,9 +34,19 @@ export function restRemaining(): number | null {
   return Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))
 }
 
+async function scheduleAlarm() {
+  try {
+    if (endsAt === null) await RestAlarm.cancel()
+    else await RestAlarm.schedule({ at: endsAt })
+  } catch {
+    /* APK without the plugin: the notification below still fires */
+  }
+}
+
 async function schedule() {
   // Web: no scheduled notification, the in-app countdown and vibration cover it.
   if (!Capacitor.isNativePlatform()) return
+  await scheduleAlarm()
   try {
     if (!channelReady) {
       await LocalNotifications.createChannel({

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1x1 home-screen flame that flickers frame by frame (ViewFlipper is allowed in RemoteViews).
+     24 frames, in order: flame_frame_N (keyframes), flame_frame_iN and flame_frame_mN (in-betweens).
+     Each frame stacks the outer flame, tinted with the theme accent (src_in keeps transparency),
+     and the untinted light core. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/flame_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_gravity="center">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/flame_widget_bg" />
+
+        <ImageView
+            android:id="@+id/flame_glow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/flame_widget_glow"
+            android:tint="#FFFF8A3D"
+            android:tintMode="src_in" />
+
+        <ViewFlipper
+            android:id="@+id/flame_flipper"
+            android:layout_width="34dp"
+            android:layout_height="42dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="2dp"
+            android:autoStart="true"
+            android:flipInterval="40"
+            android:contentDescription="Treino">
+
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_f1" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_1" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_1" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm1" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m1" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m1" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fi1" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_i1" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_i1" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm2" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m2" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m2" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_f2" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_2" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_2" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm3" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m3" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m3" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fi2" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_i2" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_i2" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm4" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m4" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m4" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_f3" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_3" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_3" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm5" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m5" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m5" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fi3" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_i3" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_i3" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm6" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m6" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m6" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_f4" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_4" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_4" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm7" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m7" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m7" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fi4" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_i4" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_i4" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm8" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m8" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m8" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_f5" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_5" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_5" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm9" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m9" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m9" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fi5" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_i5" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_i5" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm10" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m10" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m10" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_f6" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_6" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_6" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm11" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m11" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m11" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fi6" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_i6" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_i6" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@+id/flame_fm12" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_frame_m12" android:tint="#FFFF8A3D" android:tintMode="src_in" />
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:src="@drawable/flame_core_m12" />
+            </FrameLayout>
+        </ViewFlipper>
+    </FrameLayout>
+</FrameLayout>

@@ -4,4 +4,6 @@
     <string name="title_activity_main">Treino</string>
     <string name="package_name">dev.jaopd.treino</string>
     <string name="custom_url_scheme">dev.jaopd.treino</string>
+    <string name="flame_widget_label">Chama do Treino</string>
+    <string name="flame_widget_description">Chama animada na cor do tema. Toque para abrir o Treino.</string>
 </resources>
