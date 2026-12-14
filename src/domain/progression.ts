@@ -8,7 +8,7 @@ export function shouldIncrease(
 ): { increase: boolean; nextKg: number | null } {
   const live = sets.filter((s) => !s.deleted)
   const no = { increase: false, nextKg: null }
-  if (live.length === 0 || live.length < prescribedSets) return no
+  if (ex.bodyweight || live.length === 0 || live.length < prescribedSets) return no
   const w = live[0].weight_kg
   if (!live.every((s) => s.weight_kg === w)) return no
   if (!live.every((s) => s.reps >= we.rep_max)) return no

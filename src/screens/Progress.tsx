@@ -187,7 +187,9 @@ export default function Progress({ store, today }: { store: Store; today: string
     .sort((a, b) => b.value - a.value)
   const sum = summary(state.sessions, state.sets, today)
 
+  // Estimated 1RM needs a load, so bodyweight exercises stay out of the strength chart.
   const trends = plan.exercises
+    .filter((e) => !e.bodyweight)
     .map((e) => ({ e, t: performanceDrop(state.sets, state.sessions, e.id) }))
     .filter((x) => x.t.series.length >= 2)
   const records = plan.exercises
@@ -249,10 +251,17 @@ export default function Progress({ store, today }: { store: Store; today: string
                   <Trophy size={13} strokeWidth={2.5} className="mt-0.5 shrink-0 text-accent" />
                   <span className="line-clamp-2 text-xs font-medium leading-snug text-fg-muted">{e.name}</span>
                 </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="num text-[28px] text-fg">{fmtKg(b.weight_kg)}</span>
-                  <span className="text-xs font-semibold text-fg-muted">kg × {b.reps}</span>
-                </div>
+                {e.bodyweight ? (
+                  <div className="flex items-baseline gap-1">
+                    <span className="num text-[28px] text-fg">{b.reps}</span>
+                    <span className="text-xs font-semibold text-fg-muted">{b.reps === 1 ? 'repetição' : 'repetições'}</span>
+                  </div>
+                ) : (
+                  <div className="flex items-baseline gap-1">
+                    <span className="num text-[28px] text-fg">{fmtKg(b.weight_kg)}</span>
+                    <span className="text-xs font-semibold text-fg-muted">kg × {b.reps}</span>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

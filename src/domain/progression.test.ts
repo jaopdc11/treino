@@ -22,6 +22,10 @@ test('different weights do not raise', () => {
   const r = shouldIncrease(iso, w, 2, [set({ reps: 12 }), set({ reps: 12, weight_kg: 22 })])
   expect(r.increase).toBe(false)
 })
+test('bodyweight exercise never suggests a load', () => {
+  const bw = ex({ kind: 'compound', bodyweight: true })
+  expect(shouldIncrease(bw, w, 2, [set({ weight_kg: 0, reps: 15 }), set({ weight_kg: 0, reps: 15 })]).increase).toBe(false)
+})
 test('fewer sets than prescribed does not raise', () => {
   expect(shouldIncrease(iso, w, 3, [set({ reps: 12 }), set({ reps: 12 })]).increase).toBe(false)
 })

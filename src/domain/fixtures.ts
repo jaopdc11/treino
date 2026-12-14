@@ -10,6 +10,7 @@ export function ex(p: Partial<Exercise> = {}): Exercise {
     rest_seconds: 75,
     load_step_kg: 2.5,
     substitute_id: null,
+    bodyweight: false,
     muscles: [],
     ...p,
   }

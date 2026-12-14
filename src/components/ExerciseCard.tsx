@@ -17,7 +17,9 @@ interface Props {
 }
 
 export default function ExerciseCard({ exercise, we, sets, last, onSubstitute, substituted, order, done = 0, children }: Props) {
-  const lastText = last.map((s) => `${String(s.weight_kg).replace('.', ',')} kg × ${s.reps}`).join(', ')
+  const lastText = last
+    .map((s) => (exercise.bodyweight ? `${s.reps} reps` : `${String(s.weight_kg).replace('.', ',')} kg × ${s.reps}`))
+    .join(', ')
   const complete = done >= sets && sets > 0
   return (
     <section

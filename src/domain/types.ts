@@ -7,6 +7,8 @@ export interface Exercise {
   rest_seconds: number
   load_step_kg: number
   substitute_id: string | null
+  /** Bodyweight exercise: sets carry reps only and weight_kg is stored as 0. */
+  bodyweight: boolean
   muscles: { muscle: string; weight: 0.5 | 1 }[]
 }
 

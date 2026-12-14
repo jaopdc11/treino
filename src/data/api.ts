@@ -53,6 +53,7 @@ export async function getPlan(token: string): Promise<Plan> {
     exercises: p.exercises.map((e) => ({
       ...e,
       load_step_kg: Number(e.load_step_kg),
+      bodyweight: Boolean(e.bodyweight),
       muscles: e.muscles.map((m) => ({ ...m, weight: Number(m.weight) as 0.5 | 1 })),
     })),
   }
