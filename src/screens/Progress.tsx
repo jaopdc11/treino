@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, CalendarCheck, Flame, MoveRight, Trophy, TriangleAlert } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, CalendarCheck, ChevronRight, Flame, History, MoveRight, Trophy, TriangleAlert } from 'lucide-react'
 import { useId, useState } from 'react'
 import BadgeGrid, { BADGE_TOTAL } from '../components/BadgeGrid'
 import type { Store } from '../data/store'
@@ -163,7 +163,7 @@ function best(sets: SetEntry[]): SetEntry | null {
   return b
 }
 
-export default function Progress({ store, today }: { store: Store; today: string }) {
+export default function Progress({ store, today, onHistory }: { store: Store; today: string; onHistory?: () => void }) {
   const state = useStoreState(store)
   const plan = state.plan
   if (!plan) return <div className="card p-6 text-center text-fg-muted">Sem dados ainda.</div>
@@ -204,6 +204,19 @@ export default function Progress({ store, today }: { store: Store; today: string
           </li>
         ))}
       </ul>
+
+      {onHistory && (
+        <button onClick={onHistory} className="card flex w-full items-center gap-3 px-4 min-h-[64px] text-left transition-transform active:scale-[0.99]">
+          <span className="grid place-items-center w-9 h-9 shrink-0 rounded-xl bg-surface-3/70 text-accent">
+            <History size={18} strokeWidth={2.25} />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-semibold">Histórico de treinos</span>
+            <span className="block text-sm text-fg-muted">Séries, cargas e dias pulados</span>
+          </span>
+          <ChevronRight size={18} strokeWidth={2.25} className="shrink-0 text-fg-faint" />
+        </button>
+      )}
 
       <section className="card p-4">
         <h2 className="text-base font-bold tracking-tight">Volume desta semana</h2>
