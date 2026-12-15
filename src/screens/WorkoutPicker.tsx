@@ -1,10 +1,11 @@
-import { ChevronRight, Pencil, Play, Sparkles } from 'lucide-react'
+import { ChevronRight, Pencil, Play, PlayCircle, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import type { Plan, Session, Skip, Workout } from '../domain/types'
+import type { Exercise, Plan, Session, Skip, Workout, WorkoutExercise } from '../domain/types'
 import { setsFor, suggestedWorkout } from '../domain/prescription'
 import { newId, nowIso } from '../data/ids'
 import type { Store } from '../data/store'
 import BackButton from '../components/BackButton'
+import ExerciseVideo from '../components/ExerciseVideo'
 import WorkoutEditor from '../components/WorkoutEditor'
 
 export function startSession(store: Store, workoutId: string): Promise<string> {
@@ -108,6 +109,46 @@ export default function WorkoutPicker({
   )
 }
 
+/** One exercise of the preview; tapping a name that has a clip opens it under the row. */
+function PreviewRow({ we, ex, sets, order }: { we: WorkoutExercise; ex?: Exercise; sets: number; order: number }) {
+  const [showVideo, setShowVideo] = useState(false)
+  const name = ex?.name ?? we.exercise_id
+  const video = ex?.video
+  return (
+    <li className="p-4">
+      <div className="flex items-start gap-3">
+        <span className="num w-6 shrink-0 pt-0.5 text-sm text-fg-faint" aria-hidden>
+          {String(order).padStart(2, '0')}
+        </span>
+        <span className="flex-1 min-w-0">
+          {video ? (
+            <button
+              onClick={() => setShowVideo((v) => !v)}
+              aria-expanded={showVideo}
+              className={`inline text-left font-semibold leading-snug transition-colors ${showVideo ? 'text-accent' : ''}`}
+            >
+              {name}
+              <PlayCircle size={16} strokeWidth={2.25} className="ml-1.5 inline -mt-0.5 text-accent" aria-hidden />
+              <span className="sr-only">{showVideo ? ' — ocultar execução' : ' — ver execução'}</span>
+            </button>
+          ) : (
+            <span className="block font-semibold leading-snug">{name}</span>
+          )}
+          {we.note && <span className="mt-0.5 block text-sm text-fg-muted">{we.note}</span>}
+        </span>
+        <span className="shrink-0 pt-0.5 text-sm font-semibold text-fg-muted">
+          {sets} × {we.rep_min === we.rep_max ? we.rep_min : `${we.rep_min}–${we.rep_max}`}
+        </span>
+      </div>
+      {video && showVideo && (
+        <div className="mt-3">
+          <ExerciseVideo video={video} title={name} />
+        </div>
+      )}
+    </li>
+  )
+}
+
 function WorkoutPreview({
   plan,
   workout,
@@ -152,18 +193,7 @@ function WorkoutPreview({
 
       <ol className="card divide-y divide-line/[0.06]" aria-label="Exercícios do treino">
         {rows.map(({ we, ex, sets }, i) => (
-          <li key={we.position} className="flex items-start gap-3 p-4">
-            <span className="num w-6 shrink-0 pt-0.5 text-sm text-fg-faint" aria-hidden>
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block font-semibold leading-snug">{ex?.name ?? we.exercise_id}</span>
-              {we.note && <span className="mt-0.5 block text-sm text-fg-muted">{we.note}</span>}
-            </span>
-            <span className="shrink-0 pt-0.5 text-sm font-semibold text-fg-muted">
-              {sets} × {we.rep_min === we.rep_max ? we.rep_min : `${we.rep_min}–${we.rep_max}`}
-            </span>
-          </li>
+          <PreviewRow key={we.position} we={we} ex={ex} sets={sets} order={i + 1} />
         ))}
       </ol>
 
