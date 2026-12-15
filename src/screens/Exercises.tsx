@@ -64,6 +64,7 @@ export default function Exercises({ store, onBack }: { store: Store; onBack: () 
             exercises={exercises}
             query={query}
             onPick={setEditing}
+            videos
             footer={
               <button onClick={() => setEditing('new')} className="btn btn-secondary w-full h-14 rounded-[22px]">
                 <Plus size={17} strokeWidth={2.5} />
