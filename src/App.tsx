@@ -20,6 +20,8 @@ import Locked from './screens/Locked'
 import Login from './screens/Login'
 import Profile from './screens/Profile'
 import Progress from './screens/Progress'
+import WrappedViewer from './components/wrapped/WrappedViewer'
+import type { Period } from './domain/wrapped/types'
 import Sources from './screens/Sources'
 import WeightEntry from './screens/WeightEntry'
 import Workout from './screens/Workout'
@@ -130,6 +132,8 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
   const state = useStoreState(store)
   const [tab, setTab] = useState<Tab>('home')
   const [overlay, setOverlay] = useState<Overlay>(null)
+  // The retrospective opens full screen over the Progress tab, which stays mounted behind it.
+  const [wrapped, setWrapped] = useState<Period | null>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
   const day = today()
 
@@ -151,7 +155,10 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
 
   useEffect(() => {
     const h = CapApp.addListener('appUrlOpen', (e) => {
-      if (e.url.startsWith('treino://peso')) setOverlay({ kind: 'weight' })
+      if (e.url.startsWith('treino://peso')) {
+        setWrapped(null)
+        setOverlay({ kind: 'weight' })
+      }
     })
     return () => void h.then((x) => x.remove())
   }, [])
@@ -203,7 +210,7 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
       <div className="card p-6 text-center text-fg-muted">Aguardando o plano de treino. Conecte-se à internet uma vez.</div>
     )
   } else if (tab === 'progress') {
-    body = <Progress store={store} today={day} onHistory={() => setOverlay({ kind: 'history' })} />
+    body = <Progress store={store} today={day} onHistory={() => setOverlay({ kind: 'history' })} onWrapped={setWrapped} />
   } else {
     body = (
       <Profile
@@ -229,6 +236,7 @@ function Shell({ store, onLogout }: { store: Store; onLogout: () => void }) {
       >
         {body}
       </main>
+      {wrapped && <WrappedViewer state={state} period={wrapped} today={day} onClose={() => setWrapped(null)} />}
       <nav
         aria-label="Navegação principal"
         className="fixed bottom-0 inset-x-0 z-30 border-t border-line/[0.07] bg-canvas/85 backdrop-blur-xl"

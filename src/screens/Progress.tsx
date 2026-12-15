@@ -1,6 +1,8 @@
 import { ArrowDownRight, ArrowUpRight, CalendarCheck, ChevronRight, Flame, History, MoveRight, Trophy, TriangleAlert } from 'lucide-react'
 import { useId, useState } from 'react'
 import BadgeGrid, { BADGE_TOTAL } from '../components/BadgeGrid'
+import WrappedList from '../components/wrapped/WrappedList'
+import type { Period } from '../domain/wrapped/types'
 import type { Store } from '../data/store'
 import { useStoreState } from '../data/useStore'
 import { mondayOf } from '../domain/dates'
@@ -163,7 +165,17 @@ function best(sets: SetEntry[]): SetEntry | null {
   return b
 }
 
-export default function Progress({ store, today, onHistory }: { store: Store; today: string; onHistory?: () => void }) {
+export default function Progress({
+  store,
+  today,
+  onHistory,
+  onWrapped,
+}: {
+  store: Store
+  today: string
+  onHistory?: () => void
+  onWrapped?: (p: Period) => void
+}) {
   const state = useStoreState(store)
   const plan = state.plan
   if (!plan) return <div className="card p-6 text-center text-fg-muted">Sem dados ainda.</div>
@@ -194,6 +206,8 @@ export default function Progress({ store, today, onHistory }: { store: Store; to
         <div className="eyebrow">Nível {sum.level} · {sum.xp} XP</div>
         <h1 className="mt-0.5 text-[26px] font-bold tracking-tight">Progresso</h1>
       </header>
+
+      {onWrapped && <WrappedList state={state} today={today} onOpen={onWrapped} />}
 
       <ul className="grid grid-cols-3 gap-2.5">
         {tiles.map(([Icon, value, label]) => (

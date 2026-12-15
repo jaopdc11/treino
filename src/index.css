@@ -368,3 +368,10 @@ button {
 .icon-btn:disabled {
   opacity: 0.35;
 }
+
+/* Wrapped export: freeze every entry animation in its final state while the card is rasterized. */
+.wrapped-export,
+.wrapped-export * {
+  animation: none !important;
+  transition: none !important;
+}
