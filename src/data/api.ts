@@ -59,6 +59,7 @@ export async function getPlan(token: string): Promise<Plan> {
       custom: Boolean(e.custom),
       updated_at: e.updated_at ?? '',
       muscles: e.muscles.map((m) => ({ ...m, weight: Number(m.weight) as 0.5 | 1 })),
+      video: e.video ?? null,
     })),
   }
 }

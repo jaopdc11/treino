@@ -21,6 +21,17 @@ export interface Exercise {
   custom: boolean
   muscles: Muscle[]
   updated_at: string
+  /** Execution clip on YouTube, played muted and looped; absent for custom exercises. */
+  video?: ExerciseVideo | null
+}
+
+export interface ExerciseVideo {
+  youtube_id: string
+  /** Clip bounds in seconds; null plays the whole video. */
+  start: number | null
+  end: number | null
+  /** Portrait clip (Shorts), framed 9:16. */
+  vertical: boolean
 }
 
 export interface WorkoutExercise {

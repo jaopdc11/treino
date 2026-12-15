@@ -1,6 +1,7 @@
-import { Check, History, Info, MoreVertical, Repeat2 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Check, History, Info, MoreVertical, PlayCircle, Repeat2 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import type { Exercise, SetEntry, WorkoutExercise } from '../domain/types'
+import ExerciseVideo from './ExerciseVideo'
 
 interface Props {
   exercise: Exercise
@@ -43,6 +44,7 @@ export default function ExerciseCard({
     .map((s) => (exercise.bodyweight ? `${s.reps} reps` : `${String(s.weight_kg).replace('.', ',')} kg × ${s.reps}`))
     .join(', ')
   const complete = done >= sets && sets > 0
+  const [showVideo, setShowVideo] = useState(false)
   return (
     <section
       className={`card p-4 space-y-3 transition-[border-color,box-shadow] duration-500 ${complete ? '!border-accent/30' : ''}`}
@@ -59,7 +61,21 @@ export default function ExerciseCard({
             {complete ? <Check size={20} strokeWidth={3} /> : String(order ?? we.position).padStart(2, '0')}
           </span>
           <div className="flex-1 min-w-0 pt-0.5">
-            <h2 className="text-[17px] font-bold leading-snug tracking-tight">{exercise.name}</h2>
+            {exercise.video ? (
+              <h2 className="text-[17px] font-bold leading-snug tracking-tight">
+                <button
+                  onClick={() => setShowVideo((v) => !v)}
+                  aria-expanded={showVideo}
+                  className={`inline text-left transition-colors ${showVideo ? 'text-accent' : ''}`}
+                >
+                  {exercise.name}
+                  <PlayCircle size={16} strokeWidth={2.25} className="ml-1.5 inline -mt-0.5 text-accent" aria-hidden />
+                  <span className="sr-only">{showVideo ? ' — ocultar execução' : ' — ver execução'}</span>
+                </button>
+              </h2>
+            ) : (
+              <h2 className="text-[17px] font-bold leading-snug tracking-tight">{exercise.name}</h2>
+            )}
             <p className="mt-0.5 text-sm text-fg-muted">
               {sets} {sets === 1 ? 'série' : 'séries'} de {we.rep_min}–{we.rep_max} repetições{side}
             </p>
@@ -95,6 +111,7 @@ export default function ExerciseCard({
             <p>{we.note}</p>
           </div>
         )}
+        {showVideo && exercise.video && <ExerciseVideo video={exercise.video} title={exercise.name} />}
         {panel}
         {last.length > 0 && (
           <div className="well flex items-center gap-2.5 px-3 py-2.5">
